@@ -2,10 +2,9 @@ import { ReactNode } from "react";
 import Image from "next/image";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import {
-  SiGooglechrome,
-  SiJavascript,
   SiReact,
   SiTailwindcss,
+  SiVite,
   SiNodedotjs,
   SiMongodb,
 } from "react-icons/si";
@@ -14,11 +13,9 @@ import Badge from "../common/Badge";
 import ExternalButton from "../common/ExternalButton";
 
 const techIconMap: Record<ProjectTechIcon, ReactNode> = {
-  javascript: <SiJavascript />,
-  chrome: <SiGooglechrome />,
-  dom: <FaExternalLinkAlt />,
   react: <SiReact />,
   tailwind: <SiTailwindcss />,
+  vite: <SiVite />,
   node: <SiNodedotjs />,
   mongodb: <SiMongodb />,
 };
