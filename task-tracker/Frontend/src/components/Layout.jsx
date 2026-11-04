@@ -36,7 +36,7 @@ const Layout = ({ children }) => {
       <main className="flex min-w-0 flex-1 flex-col">
         <Navbar projects={projects} setProjects={setProjects} />
 
-        <section className="flex-1 p-5 md:p-8">
+        <section className="flex-1 p-4 pb-24 sm:p-5 sm:pb-24 md:p-8">
           {React.isValidElement(children)
             ? React.cloneElement(children, { projects, setProjects })
             : children}

@@ -6,14 +6,21 @@ import api from "../helpers/api";
 import { getUserFromToken } from "../utils/auth";
 import profilePlaceholder from "../assets/profile.jpg";
 
-const Navbar = ({ projects = [], setProjects }) => {
+const Navbar = ({ setProjects }) => {
   const navigate = useNavigate();
   const user = getUserFromToken();
   const [showInput, setShowInput] = useState(false);
   const [projectName, setProjectName] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const avatarSrc = user?.avatar?.trim() ? user.avatar : profilePlaceholder;
   const displayName = user?.name || user?.email || "User";
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const keyword = searchTerm.trim();
+    if (keyword) navigate(`/search?q=${encodeURIComponent(keyword)}`);
+  };
 
   const handleCreateProject = async () => {
     const name = projectName.trim();
@@ -41,17 +48,20 @@ const Navbar = ({ projects = [], setProjects }) => {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 px-5 py-4 backdrop-blur-xl">
-      <div className="flex items-center justify-between gap-4">
-        <div className="hidden min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 md:flex">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <form onSubmit={handleSearch} className="order-2 flex min-w-0 basis-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 md:order-1 md:basis-auto md:flex-1">
           <FiSearch className="text-slate-400" />
           <input
             type="search"
-            placeholder="Search projects, tasks, or workspace..."
+            aria-label="Search all tasks"
+            placeholder="Search all tasks..."
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
             className="w-full bg-transparent text-sm text-slate-700 placeholder:text-slate-400"
           />
-        </div>
+        </form>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="order-1 ml-auto flex items-center gap-2 md:order-2 md:gap-3">
           {showInput ? (
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
               <input

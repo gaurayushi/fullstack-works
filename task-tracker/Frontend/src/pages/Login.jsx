@@ -26,13 +26,18 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
-    if (!form.email.trim() || !form.password.trim()) {
+    const email = form.email.trim().toLowerCase();
+    if (!email || !form.password) {
       setErrorMessage("Email and password are required.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorMessage("Enter a valid email address.");
       return;
     }
     try {
       setLoading(true);
-      const res = await api.post("/auth/login", form);
+      const res = await api.post("/auth/login", { email, password: form.password });
       saveToken(res.data.token, rememberMe);
       await redirectToTodoPage(navigate);
     } catch (error) {
@@ -54,16 +59,20 @@ const Login = () => {
       setLoading(true);
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
+      const idToken = await user.getIdToken();
       const res = await api.post("/auth/google", {
-        name: user.displayName,
-        email: user.email,
-        avatar: user.photoURL,
+        idToken,
       });
       saveToken(res.data.token, rememberMe);
       await redirectToTodoPage(navigate);
     } catch (error) {
-      console.error(error);
-      setErrorMessage("Google login failed. Please try again.");
+      const firebaseMessages = {
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/popup-blocked": "Your browser blocked the Google sign-in popup. Allow popups and try again.",
+        "auth/unauthorized-domain": "This domain is not authorized in Firebase Authentication.",
+        "auth/operation-not-allowed": "Enable Google as a sign-in provider in Firebase Authentication.",
+      };
+      setErrorMessage(firebaseMessages[error.code] || error.response?.data?.message || "Google login failed. Check the Firebase configuration.");
     } finally {
       setLoading(false);
     }

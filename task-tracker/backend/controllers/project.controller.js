@@ -1,4 +1,5 @@
 import Project from '../models/Project.js';
+import Task from '../models/Task.js';
 
 
 export const createProject = async (req, res) => {
@@ -40,6 +41,8 @@ export const deleteProject = async (req, res) => {
     if (!project) {
       return res.status(404).json({ message: "Project not found or unauthorized" });
     }
+
+    await Task.deleteMany({ project: project._id });
 
     res.json({ message: "Project deleted" });
   } catch (err) {

@@ -44,9 +44,10 @@ const Signup = () => {
   const validateForm = () => {
     if (!form.name.trim()) return "Full name is required.";
     if (!form.email.trim()) return "Email address is required.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return "Enter a valid email address.";
     if (!form.password.trim()) return "Password is required.";
-    if (form.password.length < 6) {
-      return "Password must be at least 6 characters.";
+    if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
+      return "Password must be at least 8 characters and include a letter and number.";
     }
     if (!form.country.trim()) return "Country is required.";
 
@@ -107,7 +108,7 @@ const Signup = () => {
 
       const res = await api.post("/auth/signup", {
         name: form.name.trim(),
-        email: form.email.trim(),
+        email: form.email.trim().toLowerCase(),
         password: form.password,
         country: form.country.trim(),
         avatar: form.avatar,
@@ -135,18 +136,22 @@ const Signup = () => {
 
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
+      const idToken = await user.getIdToken();
 
       const res = await api.post("/auth/google", {
-        name: user.displayName,
-        email: user.email,
-        avatar: user.photoURL || "",
+        idToken,
       });
 
       saveToken(res.data.token, rememberMe);
       await redirectToTodoPage(navigate);
     } catch (error) {
-      console.error(error);
-      setErrorMessage("Google signup failed. Please try again.");
+      const firebaseMessages = {
+        "auth/popup-closed-by-user": "Google sign-up was cancelled.",
+        "auth/popup-blocked": "Your browser blocked the Google sign-in popup. Allow popups and try again.",
+        "auth/unauthorized-domain": "This domain is not authorized in Firebase Authentication.",
+        "auth/operation-not-allowed": "Enable Google as a sign-in provider in Firebase Authentication.",
+      };
+      setErrorMessage(firebaseMessages[error.code] || error.response?.data?.message || "Google signup failed. Check the Firebase configuration.");
     } finally {
       setLoading(false);
     }

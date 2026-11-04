@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Layout from "./components/Layout";
 import TasksPage from "./components/TasksPage";
+import SearchPage from "./pages/SearchPage";
 import { getToken } from "./utils/auth";
 import { redirectToTodoPage } from "./utils/redirectToTodoPage.js";
 
@@ -47,6 +48,7 @@ function App() {
         <Route path="/dashboard" element={<ProtectedRoute><Layout>
           <Dashboard/> </Layout></ProtectedRoute>}/>
         <Route path="/tasks/:id" element={<ProtectedRoute><Layout><TasksPage /></Layout></ProtectedRoute>}/>
+        <Route path="/search" element={<ProtectedRoute><Layout><SearchPage /></Layout></ProtectedRoute>}/>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
      <ToastContainer position="top-right" autoClose={2500} />

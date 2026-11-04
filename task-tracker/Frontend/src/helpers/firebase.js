@@ -28,6 +28,7 @@ if (isFirebaseConfigured) {
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
 }
 
 export { app, auth, provider, isFirebaseConfigured };

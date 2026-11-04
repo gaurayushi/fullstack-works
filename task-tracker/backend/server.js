@@ -12,11 +12,15 @@ dotenv.config();
 
 const app = express();
 
-const allowedOrigins = process.env.FRONTENDS.split(',');
+const port = process.env.PORT || 5000;
+const allowedOrigins = (process.env.FRONTENDS || 'http://localhost:5173,http://127.0.0.1:5173')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin.trim())) {
+    if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -34,12 +38,22 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 
-// ✅ MongoDB connection and server start
+if (!process.env.MONGO_URL) {
+  console.error('❌ MONGO_URL is missing. Add it to backend/.env (see backend/.env.example).');
+  process.exit(1);
+}
+
+if (!process.env.JWT_SECRET) {
+  console.error('❌ JWT_SECRET is missing. Add it to backend/.env (see backend/.env.example).');
+  process.exit(1);
+}
+
+// MongoDB connection and server start
 mongoose.connect(process.env.MONGO_URL)
   .then(() => {
     console.log("✅ MongoDB connected");
-    app.listen(process.env.PORT, () => {
-      console.log(`🚀 Server running at http://localhost:${process.env.PORT}`);
+    app.listen(port, () => {
+      console.log(`🚀 Server running at http://localhost:${port}`);
     });
   })
   .catch(err => console.error('❌ MongoDB connection failed:', err));

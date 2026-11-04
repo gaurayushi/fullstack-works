@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   FiArrowLeft,
   FiCheckCircle,
-  FiClock,
+  FiChevronDown,
+  FiChevronRight,
   FiEdit3,
   FiPlus,
   FiSearch,
@@ -13,21 +14,39 @@ import { toast } from "react-toastify";
 import api from "../helpers/api";
 import TaskCard from "./TaskCard";
 
-const STATUS_COLUMNS = ["Todo", "In Progress", "Done"];
+const toDateTimeInput = (date = new Date(Date.now() + 60 * 60 * 1000)) => {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+};
+
+const getWeekStart = (value) => {
+  const date = new Date(value);
+  const day = date.getDay();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - (day === 0 ? 6 : day - 1));
+  return date;
+};
+
+const emptyTask = () => ({
+  title: "",
+  description: "",
+  status: "Todo",
+  dueDate: toDateTimeInput(),
+  priority: "Medium",
+});
 
 const TasksPage = () => {
   const { id: projectId } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [projectName, setProjectName] = useState("");
   const [tasks, setTasks] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [newTask, setNewTask] = useState({
-    title: "",
-    description: "",
-    status: "Todo",
-  });
+  const [newTask, setNewTask] = useState(emptyTask);
   const [editTask, setEditTask] = useState(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [expandedWeeks, setExpandedWeeks] = useState({});
 
   const fetchProjectName = async () => {
     try {
@@ -41,7 +60,7 @@ const TasksPage = () => {
       }
 
       setProjectName(found.name);
-    } catch (error) {
+    } catch {
       toast.error("Failed to fetch project info.");
       navigate("/dashboard");
     }
@@ -51,7 +70,7 @@ const TasksPage = () => {
     try {
       const res = await api.get(`/tasks/${projectId}`);
       setTasks(res.data);
-    } catch (error) {
+    } catch {
       toast.error("Failed to load tasks.");
     }
   };
@@ -59,7 +78,23 @@ const TasksPage = () => {
   useEffect(() => {
     fetchProjectName();
     fetchTasks();
+    // Project changes are the only trigger; the request helpers intentionally stay local.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
+
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId || !tasks.length) return;
+    const task = tasks.find((item) => item._id === editId);
+    if (task) {
+      setEditTask({
+        ...task,
+        dueDate: task.dueDate ? toDateTimeInput(new Date(task.dueDate)) : toDateTimeInput(),
+        priority: task.priority || "Medium",
+      });
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams, tasks]);
 
   const handleCreateTask = async () => {
     const title = newTask.title.trim();
@@ -68,17 +103,24 @@ const TasksPage = () => {
       toast.warn("Task title is required.");
       return;
     }
+    if (!newTask.dueDate) {
+      toast.warn("Task date and time are required.");
+      return;
+    }
 
     try {
       const res = await api.post("/tasks", {
         title,
         description: newTask.description.trim(),
         status: newTask.status,
+        dueDate: newTask.dueDate,
+        priority: newTask.priority,
         projectId,
       });
 
       setTasks((prev) => [...prev, res.data]);
-      setNewTask({ title: "", description: "", status: "Todo" });
+      setNewTask(emptyTask());
+      setShowCreate(false);
 
       toast.success("Task added.");
     } catch (error) {
@@ -94,7 +136,7 @@ const TasksPage = () => {
       await api.delete(`/tasks/${id}`);
       setTasks((prev) => prev.filter((task) => task._id !== id));
       toast.success("Task deleted.");
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete task.");
     }
   };
@@ -102,6 +144,10 @@ const TasksPage = () => {
   const handleEditSave = async () => {
     if (!editTask?.title?.trim()) {
       toast.warn("Task title is required.");
+      return;
+    }
+    if (!editTask.dueDate) {
+      toast.warn("Task date and time are required.");
       return;
     }
 
@@ -118,7 +164,7 @@ const TasksPage = () => {
 
       setEditTask(null);
       toast.success("Task updated.");
-    } catch (error) {
+    } catch {
       toast.error("Failed to update task.");
     }
   };
@@ -133,7 +179,7 @@ const TasksPage = () => {
       setTasks((prev) =>
         prev.map((item) => (item._id === res.data._id ? res.data : item))
       );
-    } catch (error) {
+    } catch {
       toast.error("Failed to update task status.");
     }
   };
@@ -151,12 +197,19 @@ const TasksPage = () => {
     });
   }, [tasks, searchTerm]);
 
-  const groupedTasks = useMemo(() => {
-    return STATUS_COLUMNS.reduce((acc, status) => {
-      acc[status] = filteredTasks.filter((task) => task.status === status);
+  const weeklyGroups = useMemo(() => {
+    const groups = filteredTasks.reduce((acc, task) => {
+      const start = getWeekStart(task.dueDate || task.createdAt);
+      const key = start.toISOString().slice(0, 10);
+      if (!acc[key]) acc[key] = { start, tasks: [] };
+      acc[key].tasks.push(task);
       return acc;
     }, {});
+    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [filteredTasks]);
+
+  const toggleWeek = (key) =>
+    setExpandedWeeks((prev) => ({ ...prev, [key]: prev[key] === false ? true : false }));
 
   const stats = {
     total: tasks.length,
@@ -231,184 +284,110 @@ const TasksPage = () => {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="grid gap-3 lg:grid-cols-[1fr_1.2fr_180px_120px]">
-          <input
-            type="text"
-            placeholder="Task title *"
-            value={newTask.title}
-            onChange={(e) =>
-              setNewTask((prev) => ({ ...prev, title: e.target.value }))
-            }
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-          />
-
-          <input
-            type="text"
-            placeholder="Description"
-            value={newTask.description}
-            onChange={(e) =>
-              setNewTask((prev) => ({
-                ...prev,
-                description: e.target.value,
-              }))
-            }
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-          />
-
-          <select
-            value={newTask.status}
-            onChange={(e) =>
-              setNewTask((prev) => ({ ...prev, status: e.target.value }))
-            }
-            className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-          >
-            <option value="Todo">Todo</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Done">Done</option>
-          </select>
-
-          <button
-            type="button"
-            onClick={handleCreateTask}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
-          >
-            <FiPlus />
-            Add
-          </button>
+      <section className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <FiSearch className="text-slate-400" />
+          <input type="search" aria-label="Search tasks" placeholder="Search by title or description..." value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-transparent text-sm text-slate-700 placeholder:text-slate-400" />
         </div>
+        <button type="button" onClick={() => setShowCreate(true)}
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">
+          <FiPlus /> Add task
+        </button>
       </section>
 
-      <section className="flex items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <FiSearch className="text-slate-400" />
-        <input
-          type="search"
-          placeholder="Search tasks..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full bg-transparent text-sm text-slate-700 placeholder:text-slate-400"
-        />
-      </section>
-
-      <section className="grid gap-5 lg:grid-cols-3">
-        {STATUS_COLUMNS.map((status) => (
-          <div
-            key={status}
-            className="min-h-[340px] rounded-3xl border border-slate-200 bg-slate-100/70 p-4"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-slate-700">
-                {status === "Done" ? <FiCheckCircle /> : <FiClock />}
-                {status}
-              </h2>
-
-              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-black text-slate-500">
-                {groupedTasks[status]?.length || 0}
+      <section className="space-y-4">
+        {weeklyGroups.length ? weeklyGroups.map(([key, group]) => {
+          const end = new Date(group.start); end.setDate(end.getDate() + 6);
+          const done = group.tasks.filter((task) => task.status === "Done").length;
+          const isExpanded = expandedWeeks[key] !== false;
+          return <article key={key} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <button type="button" onClick={() => toggleWeek(key)} aria-expanded={isExpanded}
+              className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-slate-50">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+                {isExpanded ? <FiChevronDown /> : <FiChevronRight />}
               </span>
-            </div>
-
-            <div className="space-y-3">
-              {groupedTasks[status]?.length ? (
-                groupedTasks[status].map((task) => (
-                  <TaskCard
-                    key={task._id}
-                    task={task}
-                    onEdit={() => setEditTask(task)}
-                    onDelete={handleDeleteTask}
-                    onStatusChange={handleStatusChange}
-                  />
-                ))
-              ) : (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-center text-sm text-slate-400">
-                  No tasks here.
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
+              <span className="min-w-0 flex-1">
+                <span className="block font-black text-slate-900">
+                  {group.start.toLocaleDateString("en", { month: "short", day: "numeric" })} – {end.toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}
+                </span>
+                <span className="mt-1 block text-xs font-semibold text-slate-400">Monday to Sunday</span>
+              </span>
+              <span className="text-right text-xs font-bold text-slate-500">
+                <span className="block text-amber-600">{group.tasks.length - done} open</span>
+                <span className="mt-1 block text-emerald-600">{done} completed</span>
+              </span>
+            </button>
+            {isExpanded && <div className="grid gap-3 border-t border-slate-100 bg-slate-50/70 p-4 sm:grid-cols-2 xl:grid-cols-3">
+              {group.tasks.map((task) => <TaskCard key={task._id} task={task} onEdit={() => setEditTask({
+                ...task,
+                dueDate: task.dueDate ? toDateTimeInput(new Date(task.dueDate)) : toDateTimeInput(),
+                priority: task.priority || "Medium",
+              })}
+                onDelete={handleDeleteTask} onStatusChange={handleStatusChange} />)}
+            </div>}
+          </article>;
+        }) : <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <FiCheckCircle className="mx-auto text-3xl text-indigo-300" />
+          <h2 className="mt-3 font-black text-slate-800">{searchTerm ? "No matching tasks" : "Your week is clear"}</h2>
+          <p className="mt-1 text-sm text-slate-500">{searchTerm ? "Try another keyword." : "Add a task to start planning your week."}</p>
+        </div>}
       </section>
+
+      {showCreate && (
+        <TaskFormModal
+          heading="Create task"
+          subheading="Schedule work for a specific week."
+          task={newTask}
+          setTask={setNewTask}
+          onCancel={() => { setShowCreate(false); setNewTask(emptyTask()); }}
+          onSave={handleCreateTask}
+          saveLabel="Create task"
+        />
+      )}
 
       {editTask && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="mb-5 flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
-                <FiEdit3 />
-              </div>
-
-              <div>
-                <h2 className="text-lg font-black text-slate-950">
-                  Edit task
-                </h2>
-                <p className="text-sm text-slate-500">
-                  Update task details and status.
-                </p>
-              </div>
-            </div>
-
-            <label className="mb-2 block text-sm font-bold text-slate-700">
-              Title <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={editTask.title}
-              onChange={(e) =>
-                setEditTask((prev) => ({ ...prev, title: e.target.value }))
-              }
-              className="mb-4 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-            />
-
-            <label className="mb-2 block text-sm font-bold text-slate-700">
-              Description
-            </label>
-            <textarea
-              value={editTask.description || ""}
-              onChange={(e) =>
-                setEditTask((prev) => ({
-                  ...prev,
-                  description: e.target.value,
-                }))
-              }
-              className="mb-4 min-h-28 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-            />
-
-            <label className="mb-2 block text-sm font-bold text-slate-700">
-              Status
-            </label>
-            <select
-              value={editTask.status}
-              onChange={(e) =>
-                setEditTask((prev) => ({ ...prev, status: e.target.value }))
-              }
-              className="mb-5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
-            >
-              <option value="Todo">Todo</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Done">Done</option>
-            </select>
-
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setEditTask(null)}
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={handleEditSave}
-                className="rounded-2xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-700"
-              >
-                Save changes
-              </button>
-            </div>
-          </div>
-        </div>
+        <TaskFormModal heading="Edit task" subheading="Update details, schedule, or status."
+          task={editTask}
+          setTask={setEditTask} onCancel={() => setEditTask(null)} onSave={handleEditSave} saveLabel="Save changes" />
       )}
     </div>
   );
+};
+
+const TaskFormModal = ({ heading, subheading, task, setTask, onCancel, onSave, saveLabel }) => {
+  const fieldClass = "mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100";
+  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
+    <div role="dialog" aria-modal="true" aria-label={heading} className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-3xl sm:p-6">
+      <div className="mb-5 flex items-center gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><FiEdit3 /></div>
+        <div><h2 className="text-lg font-black text-slate-950">{heading}</h2><p className="text-sm text-slate-500">{subheading}</p></div>
+      </div>
+      <label className="block text-sm font-bold text-slate-700">Title <span className="text-red-500">*</span>
+        <input autoFocus type="text" value={task.title} onChange={(e) => setTask((prev) => ({ ...prev, title: e.target.value }))} className={fieldClass} />
+      </label>
+      <label className="mt-4 block text-sm font-bold text-slate-700">Description
+        <textarea value={task.description || ""} onChange={(e) => setTask((prev) => ({ ...prev, description: e.target.value }))} className={`${fieldClass} min-h-24 resize-none`} />
+      </label>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-bold text-slate-700">Date &amp; time <span className="text-red-500">*</span>
+          <input required type="datetime-local" value={task.dueDate || ""} onChange={(e) => setTask((prev) => ({ ...prev, dueDate: e.target.value }))} className={fieldClass} />
+        </label>
+        <label className="block text-sm font-bold text-slate-700">Priority
+          <select value={task.priority || "Medium"} onChange={(e) => setTask((prev) => ({ ...prev, priority: e.target.value }))} className={fieldClass}>
+            <option>Low</option><option>Medium</option><option>High</option>
+          </select>
+        </label>
+      </div>
+      <label className="mt-4 block text-sm font-bold text-slate-700">Status
+        <select value={task.status} onChange={(e) => setTask((prev) => ({ ...prev, status: e.target.value }))} className={fieldClass}>
+          <option>Todo</option><option>In Progress</option><option>Done</option>
+        </select>
+      </label>
+      <div className="mt-6 flex gap-3"><button type="button" onClick={onCancel} className="flex-1 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600">Cancel</button>
+        <button type="button" onClick={onSave} className="flex-1 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700">{saveLabel}</button></div>
+    </div>
+  </div>;
 };
 
 export default TasksPage;

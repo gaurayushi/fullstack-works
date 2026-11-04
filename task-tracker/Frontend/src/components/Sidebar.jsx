@@ -47,6 +47,7 @@ const Sidebar = ({ projects = [], setProjects }) => {
   };
 
   return (
+    <>
     <aside className="hidden min-h-screen w-72 shrink-0 border-r border-slate-200 bg-white/85 p-4 backdrop-blur-xl md:flex md:flex-col">
       <div className="mb-8 flex items-center gap-3 rounded-2xl bg-slate-950 p-3 text-white">
         <div className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-500 text-lg font-black">
@@ -140,6 +141,15 @@ const Sidebar = ({ projects = [], setProjects }) => {
         Logout
       </button>
     </aside>
+    <nav className="fixed inset-x-4 bottom-4 z-40 flex items-center justify-around rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-xl backdrop-blur md:hidden">
+      <Link to="/dashboard" className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-bold ${isActive("/dashboard") ? "bg-indigo-50 text-indigo-700" : "text-slate-500"}`}>
+        <FiHome className="text-lg" /> Home
+      </Link>
+      <button type="button" onClick={handleLogout} className="flex flex-1 flex-col items-center gap-1 rounded-xl py-2 text-xs font-bold text-slate-500">
+        <FiLogOut className="text-lg" /> Logout
+      </button>
+    </nav>
+    </>
   );
 };
 
