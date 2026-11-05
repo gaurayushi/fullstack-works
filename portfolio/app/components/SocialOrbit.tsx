@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { FaEnvelope, FaFileAlt, FaGithub, FaLinkedinIn } from "react-icons/fa";
-import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL, RESUME_URL } from "@/data/links";
+import { SiGeeksforgeeks } from "react-icons/si";
+import { EMAIL_ADDRESS, GFG_URL, GITHUB_URL, LINKEDIN_URL, RESUME_URL } from "@/data/links";
 
 const socialLinks = [
   {
@@ -28,6 +29,12 @@ const socialLinks = [
     href: RESUME_URL,
     icon: <FaFileAlt />,
     className: "left-0 top-1/2 -translate-x-16 -translate-y-1/2",
+  },
+  {
+    label: "GeeksforGeeks",
+    href: GFG_URL,
+    icon: <SiGeeksforgeeks />,
+    className: "left-8 top-0 -translate-x-10 -translate-y-10",
   },
 ];
 

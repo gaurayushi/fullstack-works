@@ -3,7 +3,11 @@ export type ProjectTechIcon =
   | "tailwind"
   | "vite"
   | "node"
-  | "mongodb";
+  | "mongodb"
+  | "javascript"
+  | "html"
+  | "css"
+  | "edge";
 
 export type Project = {
   name: string;
@@ -21,14 +25,16 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    name: "Rabito",
-    category: "Ecommerce Frontend",
-    description: "Fashion shopping frontend with collections, product detail pages, cart, checkout, and order screens.",
+    name: "CareerTrack",
+    category: "Browser Extension",
+    description: "Live on Microsoft Edge Add-ons. A privacy-focused job application tracker that detects job activity, prevents duplicate applications, and stores progress locally in the browser.",
     tech: [
-      { label: "React", icon: "react" },
-      { label: "Vite", icon: "vite" },
-      { label: "Tailwind", icon: "tailwind" },
+      { label: "JavaScript", icon: "javascript" },
+      { label: "HTML", icon: "html" },
+      { label: "CSS", icon: "css" },
+      { label: "Edge Add-ons", icon: "edge" },
     ],
+    live: "https://microsoftedge.microsoft.com/addons/detail/careertrack/hmcpcbhggajbecmnckkoledeohpgnlgj",
     featured: true,
   },
   {

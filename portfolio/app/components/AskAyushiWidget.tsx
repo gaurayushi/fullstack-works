@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedinIn, FaRegEnvelope, FaTimes } from "react-icons/fa";
-import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
+import { SiGeeksforgeeks } from "react-icons/si";
+import { EMAIL_ADDRESS, GFG_URL, GITHUB_URL, LINKEDIN_URL } from "@/data/links";
 
 type Message = {
   id: string;
@@ -28,7 +29,7 @@ const questions = [
     id: "careertrack",
     question: "Tell me about CareerTrack.",
     answer:
-      "CareerTrack is Ayushi's browser extension built for job seekers. It helps users track job applications, avoid duplicate applications, remember applied jobs, manage follow-ups, and view useful job insights. It is already launched on Microsoft Edge Add-ons and is being prepared for Chrome Web Store launch.",
+      "CareerTrack is Ayushi's privacy-focused Manifest V3 browser extension for job seekers. Built with JavaScript, HTML, CSS, content scripts, DOM detection, and browser storage, it tracks job applications and prevents duplicates. It is live on Microsoft Edge Add-ons.",
   },
   {
     id: "react-native",
@@ -40,7 +41,7 @@ const questions = [
     id: "contact",
     question: "How can I contact her?",
     answer:
-      "You can contact Ayushi through LinkedIn, GitHub, or email. Use the links below to open the correct profile or email address.",
+      "You can contact Ayushi through LinkedIn, GitHub, GeeksforGeeks, or email. Use the links below to open the correct profile or email address.",
     showContactLinks: true,
   },
 ];
@@ -76,6 +77,14 @@ const ContactLinks = () => (
       className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-[#120D1B] px-3 py-1.5 text-xs text-white-100 transition-colors hover:border-purple/70 hover:text-white"
     >
       <FaRegEnvelope /> Email
+    </a>
+    <a
+      href={GFG_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] bg-[#120D1B] px-3 py-1.5 text-xs text-white-100 transition-colors hover:border-purple/70 hover:text-white"
+    >
+      <SiGeeksforgeeks /> GeeksforGeeks
     </a>
   </div>
 );

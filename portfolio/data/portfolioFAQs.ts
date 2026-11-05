@@ -48,7 +48,7 @@ export const portfolioFAQs: PortfolioFaq[] = [
     id: "projects",
     question: "What projects has she built?",
     answer:
-      "Two highlights: Rabito, an ecommerce frontend built with React 19, Tailwind CSS, Vite, Framer Motion and PayPal integration; and Task Tracker, a deployed full-stack project management app using React, Node.js, Express, MongoDB, JWT and Firebase Google authentication.",
+      "Two highlights: CareerTrack, a privacy-focused Manifest V3 browser extension built with JavaScript, HTML, CSS, content scripts and browser storage and published on Microsoft Edge Add-ons; and Task Tracker, a deployed full-stack project management app using React, Node.js, Express, MongoDB, JWT and Firebase Google authentication.",
   },
   {
     id: "resume",

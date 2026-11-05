@@ -7,6 +7,10 @@ import {
   SiVite,
   SiNodedotjs,
   SiMongodb,
+  SiJavascript,
+  SiHtml5,
+  SiCss3,
+  SiMicrosoftedge,
 } from "react-icons/si";
 import { Project, ProjectTechIcon } from "../../data/projects";
 import Badge from "../common/Badge";
@@ -18,6 +22,10 @@ const techIconMap: Record<ProjectTechIcon, ReactNode> = {
   vite: <SiVite />,
   node: <SiNodedotjs />,
   mongodb: <SiMongodb />,
+  javascript: <SiJavascript />,
+  html: <SiHtml5 />,
+  css: <SiCss3 />,
+  edge: <SiMicrosoftedge />,
 };
 
 type ProjectCardProps = {

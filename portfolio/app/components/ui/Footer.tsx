@@ -1,8 +1,9 @@
 "use client";
 
 import { FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
+import { SiGeeksforgeeks } from "react-icons/si";
 import { motion } from "framer-motion";
-import { RESUME_URL } from "../../../data/links";
+import { GFG_URL, RESUME_URL } from "../../../data/links";
 
 const footerLinks = [
   {
@@ -14,6 +15,11 @@ const footerLinks = [
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/ayushi-gaur-72a060299",
     icon: <FaLinkedin />,
+  },
+  {
+    label: "GeeksforGeeks",
+    href: GFG_URL,
+    icon: <SiGeeksforgeeks />,
   },
   {
     label: "Email",
