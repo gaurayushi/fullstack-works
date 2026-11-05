@@ -34,12 +34,15 @@ export const projects: Project[] = [
   {
     name: "Task Tracker",
     category: "Full-Stack App",
-    description: "Authenticated task management app for creating projects and organizing workflow progress.",
+    description: "Full-stack project and task management app with email/password and Google authentication, protected APIs, and persistent workflow tracking.",
     tech: [
       { label: "React", icon: "react" },
       { label: "Tailwind", icon: "tailwind" },
       { label: "Node", icon: "node" },
       { label: "MongoDB", icon: "mongodb" },
     ],
+    github: "https://github.com/gaurayushi/Web-Ui/tree/main/task-tracker",
+    live: "https://web-ui-one-tau.vercel.app/",
+    featured: true,
   },
 ];

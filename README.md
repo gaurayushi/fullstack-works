@@ -1,28 +1,101 @@
-# Web UI Portfolio
+# Web UI Projects
 
-A focused portfolio of two recent projects: Rabito and Task Tracker.
+A collection of web projects by **Ayushi Gaur**, including a full-stack task manager, an ecommerce frontend, and a personal developer portfolio.
 
-## Projects
+## Live Projects
 
-### Rabito
+| Project | Description | Live Demo | Source |
+| --- | --- | --- | --- |
+| Task Tracker | Full-stack project and task management application with secure authentication and Google sign-in. | [Open Task Tracker](https://web-ui-one-tau.vercel.app/) | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/task-tracker) |
+| Developer Portfolio | Personal portfolio showcasing projects, skills, experience, and contact information. | [Open Portfolio](https://ayushi-gaur-portfolio.vercel.app/) | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/portfolio) |
+| Rabito | Responsive fashion ecommerce frontend with product browsing, cart, and checkout flows. | — | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/Rabito/frontend) |
 
-Modern ecommerce frontend for browsing fashion collections, viewing product details, managing a cart, and completing checkout.
+## Task Tracker
 
-- Path: `Rabito/frontend`
-- Tech: React 19, Vite, Tailwind CSS, React Router, Framer Motion, Sonner, PayPal React SDK
-- Features: product collections, product detail pages, cart flow, checkout, order confirmation, profile and auth screens
+Task Tracker is a full-stack application for organizing projects and their tasks. Users can create an account, sign in with email and password or Google, create projects, add tasks, update progress, and manage their workflow from a responsive dashboard.
 
-### Task Tracker
+### Features
 
-Full-stack task management app for creating projects and organizing tasks with authenticated user access.
+- Email/password registration and login
+- Google authentication with Firebase
+- JWT-protected API routes
+- Project creation and management
+- Task creation, updates, status tracking, and deletion
+- Responsive dashboard and user feedback notifications
+- Persistent MongoDB storage
 
-- Path: `task-tracker`
-- Tech: React 19, Vite, Tailwind CSS, Express, MongoDB, Mongoose, JWT, Firebase, Axios
-- Features: signup and login, project dashboard, task management, protected API routes, responsive frontend
+### Tech Stack
 
-## Run Locally
+- **Frontend:** React 19, Vite, Tailwind CSS, React Router, Axios
+- **Backend:** Node.js, Express 5, Mongoose
+- **Database:** MongoDB
+- **Authentication:** JWT, bcrypt, Firebase Authentication, Firebase Admin
+- **Deployment:** Vercel (frontend), Render (backend), Firebase (Google authentication)
 
-### Rabito
+### Architecture
+
+```text
+React/Vite frontend (Vercel)
+        │
+        │ REST API
+        ▼
+Node/Express backend (Render)
+        ├── MongoDB — application data
+        └── Firebase Admin — Google token verification
+```
+
+### Run Locally
+
+1. Install the frontend dependencies and copy `task-tracker/Frontend/.env.example` to `.env` with your API and Firebase web configuration.
+
+   ```bash
+   cd task-tracker/Frontend
+   npm install
+   npm run dev
+   ```
+
+2. In another terminal, install and start the backend. Create `task-tracker/backend/.env` with `MONGO_URL`, `JWT_SECRET`, `FIREBASE_PROJECT_ID`, and `FRONTENDS`.
+
+   ```bash
+   cd task-tracker/backend
+   npm install
+   npm run dev
+   ```
+
+## Developer Portfolio
+
+A responsive personal portfolio built to present Ayushi's professional experience, technical skills, featured work, resume, and contact links.
+
+### Tech Stack
+
+- Next.js 14 and React 18
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- React Three Fiber and Three.js
+- Vercel deployment
+
+### Run Locally
+
+```bash
+cd portfolio
+npm install
+npm run dev
+```
+
+## Rabito
+
+A modern ecommerce frontend for browsing fashion collections, viewing products, managing a cart, and completing a checkout flow.
+
+### Tech Stack
+
+- React 19 and Vite
+- Tailwind CSS
+- React Router
+- Framer Motion
+- PayPal React SDK
+
+### Run Locally
 
 ```bash
 cd Rabito/frontend
@@ -30,24 +103,20 @@ npm install
 npm run dev
 ```
 
-### Task Tracker
+## Repository Structure
 
-Frontend:
-
-```bash
-cd task-tracker/Frontend
-npm install
-npm run dev
-```
-
-Backend:
-
-```bash
-cd task-tracker/backend
-npm install
-npm run dev
+```text
+Web-Ui/
+├── task-tracker/
+│   ├── Frontend/       # React and Vite client
+│   └── backend/        # Express REST API
+├── portfolio/          # Next.js developer portfolio
+└── Rabito/frontend/    # React ecommerce frontend
 ```
 
 ## Author
 
-Ayushi Gaur
+**Ayushi Gaur**
+
+- [GitHub](https://github.com/gaurayushi)
+- [Portfolio](https://ayushi-gaur-portfolio.vercel.app/)

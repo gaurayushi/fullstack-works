@@ -48,7 +48,7 @@ export const portfolioFAQs: PortfolioFaq[] = [
     id: "projects",
     question: "What projects has she built?",
     answer:
-      "Two highlights: RabbitCom, an e-commerce frontend built with React 19, Tailwind CSS, Vite, Framer Motion and PayPal integration; and Task Tracker, a full-stack task/project management app using React, Node.js, Express, MongoDB, JWT and Google OAuth.",
+      "Two highlights: Rabito, an ecommerce frontend built with React 19, Tailwind CSS, Vite, Framer Motion and PayPal integration; and Task Tracker, a deployed full-stack project management app using React, Node.js, Express, MongoDB, JWT and Firebase Google authentication.",
   },
   {
     id: "resume",
