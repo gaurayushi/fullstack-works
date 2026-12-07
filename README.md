@@ -1,14 +1,36 @@
 # Web UI Projects
 
-A collection of web projects by **Ayushi Gaur**, including a full-stack task manager, an ecommerce frontend, and a personal developer portfolio.
+A collection of web projects by **Ayushi Gaur**, including a job portal and applicant tracking system, a full-stack task manager, an ecommerce frontend, and a personal developer portfolio.
 
 ## Live Projects
 
 | Project | Description | Live Demo | Source |
 | --- | --- | --- | --- |
+| JobNest | Full-stack job portal where candidates apply for jobs and recruiters manage their hiring pipeline. | — | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/JobNest) |
 | Task Tracker | Full-stack project and task management application with secure authentication and Google sign-in. | [Open Task Tracker](https://web-ui-one-tau.vercel.app/) | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/task-tracker) |
 | Developer Portfolio | Personal portfolio showcasing projects, skills, experience, and contact information. | [Open Portfolio](https://ayushi-gaur-portfolio.vercel.app/) | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/portfolio) |
 | Rabito | Responsive fashion ecommerce frontend with product browsing, cart, and checkout flows. | — | [View code](https://github.com/gaurayushi/Web-Ui/tree/main/Rabito/frontend) |
+
+## JobNest
+
+JobNest is a job portal and applicant tracking system built with TypeScript across the frontend and backend.
+
+### Features
+
+- **Candidates** can search and filter jobs, save listings, apply with a resume, and track application status.
+- **Recruiters** can post and manage jobs, review applications, download resumes, and move candidates through hiring stages.
+- **Dashboards** show candidates their application activity and recruiters their hiring pipeline and application trends.
+
+### Tech Stack
+
+- **Language** — TypeScript
+- **Frontend** — React, Vite, and Tailwind CSS
+- **Backend** — Node.js and Express
+- **Database** — MongoDB with Mongoose
+
+### Run Locally
+
+See the [JobNest setup instructions](JobNest/README.md#running-it-locally) for prerequisites, environment variables, and startup commands.
 
 ## Task Tracker
 
@@ -107,6 +129,7 @@ npm run dev
 
 ```text
 Web-Ui/
+├── JobNest/            # MERN job portal and applicant tracking system
 ├── task-tracker/
 │   ├── Frontend/       # React and Vite client
 │   └── backend/        # Express REST API

@@ -5,6 +5,8 @@ export type ProjectTechIcon =
   | "node"
   | "mongodb"
   | "javascript"
+  | "typescript"
+  | "express"
   | "html"
   | "css"
   | "edge";
@@ -35,6 +37,20 @@ export const projects: Project[] = [
       { label: "Edge Add-ons", icon: "edge" },
     ],
     live: "https://microsoftedge.microsoft.com/addons/detail/careertrack/hmcpcbhggajbecmnckkoledeohpgnlgj",
+    featured: true,
+  },
+  {
+    name: "JobNest",
+    category: "Full-Stack App",
+    description: "Job portal and applicant tracking system. Candidates can find jobs, apply with a resume, and track their applications. Recruiters can post jobs, review applicants, and manage hiring stages.",
+    tech: [
+      { label: "TypeScript", icon: "typescript" },
+      { label: "React", icon: "react" },
+      { label: "Node.js", icon: "node" },
+      { label: "Express", icon: "express" },
+      { label: "MongoDB", icon: "mongodb" },
+    ],
+    github: "https://github.com/gaurayushi/Web-Ui/tree/main/JobNest",
     featured: true,
   },
   {
